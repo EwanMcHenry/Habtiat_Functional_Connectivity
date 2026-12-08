@@ -51,6 +51,24 @@ candidate_pairs$eca_value_ha_lcd = sqrt(candidate_pairs$eca_lcd_contribution)
 candidate_pairs$eca_value_ha_euclidean = sqrt(candidate_pairs$eca_euclidean_contribution)
 
 
+
+
+# explore - how much contribution form each hex ----
+
+explore.hexcontribs <- candidate_pairs %>%
+  filter(uid_from == "371_199132_1") %>%
+  group_by(grid_to) %>%
+  summarise(
+    eca_lcd_contribution = sum(eca_lcd_contribution, na.rm = TRUE),
+    eca_lcd = sqrt(eca_lcd_contribution),
+    mean_euclid_dist = mean(euclid_dist, na.rm = TRUE),
+    hex.effective_patch_area_ha = sum(effective_patch_area_ha_to, na.rm = TRUE),
+    n_patches = n(),
+    .groups = "drop"
+  )|> 
+  mutate(grid_from  = "371_199132")
+
+
 ## sum patch contributions ----
 ### only the "from" which considers the contribution from patches outside the focal area, within the buffer
 
