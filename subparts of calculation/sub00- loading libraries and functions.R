@@ -54,6 +54,7 @@ library(tidyterra)
 
 # handlers(global = TRUE)
 handlers("txtprogressbar")
+library(shiny)
 
 library(U.utilities) # Ewan custom functions git_install("EwanMcHenry/U.utilities")
 
