@@ -13,6 +13,7 @@ troubleshooting_saves
 Tuning in lcd refacteror_files
 Tuning-in-lcd-refacteror_files
 /.quarto/
+/Data/
 **/*.quarto_ipynb
 Tuning in lcd refacteror.html
 _site

@@ -18,42 +18,66 @@ I have the vauge idea here of doing some analysis to support a hack to re-tune t
 # this will still respect the difference between land cover types, but keep average dispersal distances more similar to what is oberved IRL
 
 # Load libraries and model configuration
+source("config_parent.R")
+source("subparts of calculation\\sub00- loading libraries and functions.R")
+
 source("subparts of calculation\\sub00- loading libraries and functions.R")
 source("subparts of calculation\\sub01 - configuration.R") # configureation file
 
-# Load candidate pair data
-load(paste0(
-  func.conect.path,
-  "\\analysis outputs\\",
-  "all_treescapes_all_years_lcmres", constants$lcm.res,
-  "\\",
-  paste(years.considered, collapse = "-"), "_scapes_",
-  paste(substr(pulling_landscapes, 1, 2), collapse = "-"),
-  "_patch_pairs_centroids.RData"
-))
 
-
-# Combine pairs across treescapes and years (yeah, it's a big object!)
-pairs_df <-all_candidate_pairs %>%
-  imap_dfr(~{
-    landscape <- .y
-    
-    .x %>%
-      imap_dfr(~{
-        year <- .y
-        
-        .x %>%
-          mutate(
-            landscape = landscape,
-            year = year
-          )
-      })
-  })
-
-# Sample pairs to get something manageable to work with
-pairs_sample <- pairs_df %>%
-  slice_sample(n = 100000)
-
+if(resample_tuning.lcd.refacteror |
+   !file.exists(paste0("Data\\pairs_sample_", 
+                       paste(years.considered, collapse = "-"), 
+                       "_scapes_", 
+                       paste(substr(pulling_landscapes, 1, 2), collapse = "-"), 
+                       ".RData"))){
+  # Load candidate pair data
+  load(paste0(
+    func.conect.path,
+    "\\analysis outputs\\",
+    "all_treescapes_all_years_lcmres", constants$lcm.res,
+    "\\",
+    paste(years.considered, collapse = "-"), "_scapes_",
+    paste(substr(pulling_landscapes, 1, 2), collapse = "-"),
+    "_patch_pairs_centroids.RData"
+  ))
+  
+  # Combine pairs across treescapes and years (yeah, it's a big object!)
+  pairs_df <-all_candidate_pairs %>%
+    imap_dfr(~{
+      landscape <- .y
+      
+      .x %>%
+        imap_dfr(~{
+          year <- .y
+          
+          .x %>%
+            mutate(
+              landscape = landscape,
+              year = year
+            )
+        })
+    })
+  
+  # Sample pairs to get something manageable to work with
+  pairs_sample <- pairs_df %>%
+    slice_sample(n = 100000)
+  
+  # remove the big object to free up memory
+  rm(pairs_df)
+  # save the sample for later use
+  save(pairs_sample, file = paste0("Data\\pairs_sample_", 
+                                   paste(years.considered, collapse = "-"), 
+                                   "_scapes_", 
+                                   paste(substr(pulling_landscapes, 1, 2), collapse = "-"), 
+                                   ".RData"))
+}else{
+  load(paste0("Data\\pairs_sample_", 
+              paste(years.considered, collapse = "-"), 
+              "_scapes_", 
+              paste(substr(pulling_landscapes, 1, 2), collapse = "-"), 
+              ".RData"))
+}
 
 
 ```
