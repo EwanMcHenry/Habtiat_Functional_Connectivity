@@ -12,8 +12,11 @@ website:
     style: docked
     search: true
     contents:
+      - section: "Introduction"
+        contents:
       - section: "Methods"
         contents:
+          - Species dispersal parameter exploration.qmd
           - Tuning in lcd refacteror.qmd
 
       - section: "Results"
