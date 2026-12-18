@@ -4,6 +4,7 @@ author: "Ewan McHenry"
 server: shiny
 parameters:
   this.ts: "Cumbria"
+  render: false
 ---
 
 ```{r libraries}
