@@ -184,7 +184,39 @@ mod5 <- gam(log(lcd_factor+1) ~ s(log(euclid_dist+1)), data = pairs_sample)
 mod6 <- glm(log(lcd_factor+1) ~ log(euclid_dist+1), data = pairs_sample)
 
 
-AIC(mod0,mod1, mod1.1, mod2, mod3, mod4, mod5, mod6)
+models <- list(
+  mod0 = mod0, mod1 = mod1, `mod1.1` = mod1.1, mod2 = mod2,
+  mod3 = mod3, mod4 = mod4, mod5 = mod5, mod6 = mod6
+)
+
+model_table <- function(models) {
+  aic <- data.frame(
+    Model = names(models),
+    df = vapply(models, function(model) attr(logLik(model), "df"), numeric(1)),
+    AIC = vapply(models, AIC, numeric(1)),
+    row.names = names(models)
+  )
+
+  aic <- aic[order(aic$AIC), ]
+  aic$Structure <- vapply(
+    models[aic$Model],
+    function(model) paste(deparse(formula(model)), collapse = ""),
+    character(1)
+  )
+  aic$`ΔAIC` <- aic$AIC - min(aic$AIC)
+
+  aic |>
+    dplyr::select(Model, Structure, df, AIC, `ΔAIC`) |>
+    knitr::kable(
+      format = "html",
+      digits = 2,
+      col.names = c("Model", "Model structure", "df", "AIC", "ΔAIC"),
+      caption = "Candidate models, ordered by AIC",
+      table.attr = 'class="table table-striped table-hover"'
+    )
+}
+
+model_table(models)
 
 
 ```
@@ -208,7 +240,9 @@ mod5 <- gam(log(lcd_factor+1) ~ s(log(euclid_dist+1)), data = short_range_pairs)
 mod6 <- glm(log(lcd_factor+1) ~ log(euclid_dist+1), data = short_range_pairs)
 
 
-AIC(mod0, mod1, mod1.1, mod2, mod3, mod4, mod5, mod6)
+models <- list(`mod0` = mod0, `mod1` = mod1, `mod1.1` = mod1.1, mod2 = mod2, mod3 = mod3, mod4 = mod4, mod5 = mod5, mod6 = mod6)
+
+model_table(models)
 
 
 ```
