@@ -43,7 +43,7 @@ fig-width: 10
 fig-dpi: 300
 
 execute:
-  echo: false
+  echo: true
   warning: false
   cache: true
 
