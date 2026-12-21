@@ -8,27 +8,46 @@ editor: visual
 ## Overview
 
 Decided I needed to calibrate Least Cost Distance estimates in the model
-- They are typically lower than Euclidean distances. 
-- As a result, the LCD models tend to favour more connected landscapes, probably too much. Mainly because futher distanced patches were disporportionatly affected
 
-Ideally want to calibrate the actual cost of individual land cover types
+- They are typically lower than Euclidean distances.
+- As a result, the LCD models tend to favor more connected landscapes, probably too much. Mainly because further distanced patches were disproportionately affected
+
+Landed on a "magic.lcd.refactoror" of aprox 7.509 (i.e the calibration to account for the fact that least cost distances are, on average one 7.5th of euclidean distances), which I added to [sub01 - configuration.R](%22subparts%20of%20calculation\sub01%20-%20configuration.R%22), from where it is aplied within the calculation of probability of connectivity for a given least cost distance (in [sub06- efective patch area and eca calculation01.R](subparts%20of%20calculation/sub06-%20efective%20patch%20area%20and%20eca%20calculation01.R)).
+
+$$P_{\mathrm{LCD}}
+=
+\exp\left(
+-\alpha \times \frac{\mathrm{Cost}}{\mathrm{LCD\ refactor}}
+\right)$$
+
+Where:
+
+$\alpha = \frac{\ln(2)}{d_{50}}$
+
+Where $d_{50}$ is the median dispersal distance: the distance at which the probability of dispersal is 0.5.
+
+Ideally want to calibrate the actual cost of individual cells, not the total cost
+
 - It just kind of makes more sense seeing as that is the scale at which "cost" is applied.
-- Would allow alternate optimum routes, particularly favoring straighter routes (I think, based on a few mental calcualtion).
-- Its a later peice of work, would need lcp modells to be re-run... which I could do....
+- Would allow alternate optimum routes, particularly favoring straighter routes (I think, based on a few mental calculation).
+- Its a later piece of work, would need models to be re-run... which I could do.... (added to dev notes)
 
-Explored non-linear cabibration (but settled on the simplicity of directly proportional).
-- Exploration based on an observation that more distant patches have most potential optimum routes, so are proportionally less penalised by afore mentioned 
-- Explored a set of m
+Explored non-linear calibration (but settled on the simplicity of directly proportional).
+
+- Exploration based on an observation that more distant patches have most potential optimum routes, so are proportionally less penalised by afore mentioned
+- Kinda see something to that effect in the data... but it might just be my eyes making it up, and the log scale being overly suggestive or something.
 
 ## Background
 
-I came to this after running all the models and getting the results for functional conectivity. Comparing the ones caclulated usign euclidian vs the least cost distancec models reviewaled different trends some times... worrying. This is probably because probability connectivity is typically much lower for the LCD models, becasue the cost is normally greater than euclidian distance. As a result, the LCD models tend to favour more connected landscapes, probably too much.
+I came to this after running all the models and getting the results for functional connectivity. Comparing the ones calculated using euclidean vs the least cost distance models revealed different trends some times... worrying. This is probably because probability connectivity is typically much lower for the LCD models, because the cost is normally greater than euclidean distance. As a result, the LCD models tend to favor more connected landscapes, probably too much.
 
-I have the vauge idea here of doing some analysis to support a hack to re-tune the alpha parameter when LCD models are done, so that (on average) similar probability connectivities are callculated, but that it will still favour landscapes with greater permiability.
+I have the vague idea here of doing some analysis to support a hack to re-tune the alpha parameter when LCD models are done, so that (on average) similar probability connectivity are calculated, but that it will still favor landscapes with greater permeability.
 
 ## Prepare and sample candidate pairs
 
 ```{r prepare-pairs}
+#| message: false
+#| results: hide
 # wanting to explroe candidate pairs, distances between them, probabilty of connectivity for lcd adn eculidian, with a mind to esimating the factor of the alpha parameter that would get similar dispersal success on average.
 # this will still respect the difference between land cover types, but keep average dispersal distances more similar to what is oberved IRL
 
@@ -117,10 +136,9 @@ pairs_sample |>
 
 ```
 
-Looks like a pretty straigth line.
+Looks like a pretty straight line.
 
-There is however a phenomenon, that at greater euclidian distances, LCD vairs more, specifically more negative residual deviation from a linear model.
-- Makes sense though: larger euclidian gives more options for optimum routes.
+There is however a phenomenon, that at greater euclidean distances, LCD variers more, specifically more negative residual deviation from a linear model. - Makes sense though: larger euclidean gives more options for optimum routes.
 
 # So, can we call this linear and be done with it?
 
@@ -153,13 +171,12 @@ mod0 <- lm(lcd_factor ~ 1, data = pairs_sample)
 hist(residuals(mod0), breaks = 100, main = "Residuals of lcd_factor ~ 1", xlab = "Residuals")
 
 ```
-If you show me ecological data that looks more Gaussian-distributed, I can show you a lier!
 
-And the magic number is.... `r summary(mod0)$coefficients[1,1]` which is the mean of the lcd_factor across all pairs. We can use that to inflate the lcd estimates before PC calculation.
+If you show me ecological data that looks more Gaussian-distributed, I can show you a lair!
 
+And the magic number is.... the mean ratio of `r``summary(mod0)$``coefficients[1,1]`, the mean of the lcd_factor across all pairs. We can use that to inflate the lcd estimates before PC calculation.
 
-
-# Unnessesary Statistical Rigor
+# Unnecessary Statistical Rigor
 
 I suppose we should try fitting some competing models... not that Ill do what they say, cuz its lookin like linear is close enough for jazz.
 
@@ -221,7 +238,7 @@ model_table(models)
 
 ```
 
-Well.... i mean, it looks like loggin' both is the "right" answer.. bit lame though... and... WHAT IF!!! I exclude all data that is like \> 2km and rund it again, sure thats where the main driving force is gonna be anyway
+Well.... i mean, it looks like loggin' both is the "right" answer.. bit lame though... and... WHAT IF!!! I exclude all data that is like \> 2km and run'd it again, sure that's where the main driving force is gonna be anyway, right?
 
 ## Repeat the model comparison for shorter distances
 
@@ -247,9 +264,9 @@ model_table(models)
 
 ```
 
-ok, egg on my face I geuss...
+ok, egg on my face I guess...
 
-is this really all that important though...
+But is this really all that important?...
 
 ## Revisit the plots for shorter distances
 
@@ -262,7 +279,6 @@ short_range_pairs |>
   theme_pubr()
 
 ```
-
 
 ```{r short-range-log-distances}
 short_range_pairs |> 
@@ -279,19 +295,13 @@ short_range_pairs |>
   theme_pubr()
 ```
 
-
 ```{r short-range-log-lcd-factor}
 short_range_pairs |> 
   ggplot(aes(x = log(euclid_dist+1), y = log(lcd_factor+1) )) +
   geom_point(alpha = 0.1, shape = 16) +
   theme_pubr()
 ```
-Im sorry mate, you cant tell me thats a better relationship, thats just nuts. Were taking a straight up lm and thats that!
 
-
-
-
-
-
+I'm sorry mate, you cant tell me that's a better relationship, that's just nuts. Were taking a straight up linear model m and that's that!
 
 oh yeah, "methods": informal.
