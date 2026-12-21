@@ -1,6 +1,7 @@
 ##------ Wed Aug 31 14:12:23 2022 ------##
 # functional connectivity metric dev
 # sub 01.2 - setting constants
+set.seed(37883)
 sf_use_s2(FALSE)
 troubleshooting = F # saves outputs for troubleshooting
 
@@ -9,7 +10,6 @@ troubleshooting = F # saves outputs for troubleshooting
 # read.csv(paste0(func.conect.path, "\\Data\\delphi point estimate summary.csv"))
 
 # Directories ----
-## working directories ----
 # maindrive = "D:\\Users\\Ewan McHenry\\OneDrive - the Woodland Trust"
 # #maindrive = "C:\\Users\\emc2\\OneDrive - The Woodland Trust"
 # ts.wd = paste0(maindrive , "\\Treescapes analysis")
@@ -17,7 +17,7 @@ func.conect.path = paste0(gis.wd, "\\Connectivity\\Habtiat_Functional_Connectivi
 leaflet.path = paste0(func.conect.path, 
                       "\\analysis outputs\\.maps\\leaflet maps")
 
-# landscape directory - DEFINE focal LANDSCAPE(S) ----
+## landscape directory - DEFINE focal LANDSCAPE(S) ----
 # landscape must be a single polygon... obviously, st_union is to make sure.
 
 Focal_landscape = st_read(paste0(gis.wd, "\\Data\\Landscapes\\treescapes.shp")) %>% st_transform( 27700) %>% arrange(name) # sf of landscapes for whcih connectivitty is to be calcualted
@@ -31,7 +31,7 @@ Focal_landscape = st_read(paste0(gis.wd, "\\Data\\Landscapes\\treescapes.shp")) 
 # Focal_landscape = st_read(paste0(gis.wd, "\\Data\\Landscapes\\Usk Catchments\\Usk Catchments.shp")) %>% st_transform( 27700) %>% st_union() %>% st_as_sf()
 # Focal_landscape$name = "Usk Catchment"
 
-### Wye & Usk Catchments ----
+#### Wye & Usk Catchments ----
 # Focal_landscape = bind_rows(
 #   st_read(paste0(gis.wd, "\\Data\\Landscapes\\Usk Catchments\\Usk Catchments.shp")) %>% st_transform( 27700) %>% st_as_sf(),
 #   st_read(paste0(gis.wd, "\\Data\\Landscapes\\Wye_Catchment\\Wye_Catchment.shp")) %>% st_transform( 27700) %>% st_as_sf()
@@ -44,12 +44,12 @@ Focal_landscape = st_read(paste0(gis.wd, "\\Data\\Landscapes\\treescapes.shp")) 
 # Focal_landscape = st_read(paste0(gis.wd, "\\Data\\Landscapes\\FCF local_authority_boundaries\\FCF_local_authority_boundaries.shp")) %>% st_transform( 27700) %>% st_union() %>% st_as_sf()
 # Focal_landscape$name = "Forth Climate Forest"
 
-# ### Northern Forest ----
+#### Northern Forest ----
 # Focal_landscape = st_read(paste0(gis.wd, "\\Data\\Landscapes\\Northern_Forest - GIS file of boundary, 2025\\Northern_Forest.shp")) %>% st_transform( 27700) %>% arrange(name) # sf of landscapes for whcih connectivitty is to be calcualted
 # Focal_landscape$name = "Northern Forest"
 
 
-### Example landscape in Northern Forest ----
+#### Example landscape in Northern Forest ----
 # Focal_landscape = st_read(paste0(gis.wd, "\\Data\\Landscapes\\Northern_Forest - GIS file of boundary, 2025\\Northern_Forest.shp")) %>% st_transform( 27700) %>% arrange(name) 
 # Focal_landscape$name = "e.g. NF landscape"
 # 
@@ -67,6 +67,12 @@ nwss.dir <- paste0(gis.wd, "\\Data\\NWSS\\Native_Woodland_Survey_of_Scotland.shp
 
 ## roads directory ----
 roads.dir <- paste0(gis.wd, "\\Data\\Roads\\UK_roads_major.gpkg")
+
+# LCD refactoror tuning  -----
+resample_tuning.lcd.refacteror <- FALSE # warnigns iwth this one, the operation is massive, and the question is answers is already answered
+years_LCD_refactoror_tuning <- paste(2020:2024, collapse = "-")
+scapes_LCD_refactoror_tuning <- "Cu-Dy-Ea-Fa-No-Ra-Sa-Sh-We"
+
 
 # Define year ----
  years.considered = 2020:2024#c(2020, 2024) #
