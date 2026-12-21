@@ -18,7 +18,6 @@ I have the vauge idea here of doing some analysis to support a hack to re-tune t
 # this will still respect the difference between land cover types, but keep average dispersal distances more similar to what is oberved IRL
 
 # Load libraries and model configuration
-source("config_parent.R")
 source("subparts of calculation\\sub00- loading libraries and functions.R")
 
 source("subparts of calculation\\sub00- loading libraries and functions.R")
@@ -27,9 +26,9 @@ source("subparts of calculation\\sub01 - configuration.R") # configureation file
 
 if(resample_tuning.lcd.refacteror |
    !file.exists(paste0("Data\\pairs_sample_", 
-                       paste(years.considered, collapse = "-"), 
+                       years_LCD_refactoror_tuning, 
                        "_scapes_", 
-                       paste(substr(pulling_landscapes, 1, 2), collapse = "-"), 
+                       scapes_LCD_refactoror_tuning, 
                        ".RData"))){
   # Load candidate pair data
   load(paste0(
@@ -37,8 +36,8 @@ if(resample_tuning.lcd.refacteror |
     "\\analysis outputs\\",
     "all_treescapes_all_years_lcmres", constants$lcm.res,
     "\\",
-    paste(years.considered, collapse = "-"), "_scapes_",
-    paste(substr(pulling_landscapes, 1, 2), collapse = "-"),
+    years_LCD_refactoror_tuning, "_scapes_",
+    scapes_LCD_refactoror_tuning,
     "_patch_pairs_centroids.RData"
   ))
   
@@ -67,15 +66,15 @@ if(resample_tuning.lcd.refacteror |
   rm(pairs_df)
   # save the sample for later use
   save(pairs_sample, file = paste0("Data\\pairs_sample_", 
-                                   paste(years.considered, collapse = "-"), 
+                                   years_LCD_refactoror_tuning, 
                                    "_scapes_", 
-                                   paste(substr(pulling_landscapes, 1, 2), collapse = "-"), 
+                                   scapes_LCD_refactoror_tuning, 
                                    ".RData"))
 }else{
   load(paste0("Data\\pairs_sample_", 
-              paste(years.considered, collapse = "-"), 
+              years_LCD_refactoror_tuning, 
               "_scapes_", 
-              paste(substr(pulling_landscapes, 1, 2), collapse = "-"), 
+              scapes_LCD_refactoror_tuning, 
               ".RData"))
 }
 
@@ -138,7 +137,6 @@ mod0 <- lm(lcd_factor ~ 1, data = pairs_sample)
 
 # histogram the residuals
 hist(residuals(mod0), breaks = 100, main = "Residuals of lcd_factor ~ 1", xlab = "Residuals")
-
 
 ```
 If you can show me ecological data taht is more Gausian-distribyuted, I can show you a lier!
