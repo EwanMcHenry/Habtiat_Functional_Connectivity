@@ -75,7 +75,7 @@ scapes_LCD_refactoror_tuning <- "Cu-Dy-Ea-Fa-No-Ra-Sa-Sh-We"
 
 
 # Define year ----
- years.considered = 2020:2024#c(2020, 2024) #
+ years.considered = 2025# 2020:2024#c(2020, 2024) #
 # years.considered = c(2024, 2020) # vector of years to be calcualted over -- must be LCM data availible and comparible for these years
 # years.considered = c( 2019) # vector of years to be calcualted over -- must be LCM data availible and comparible for these years
 # years for which change is calculated, 
