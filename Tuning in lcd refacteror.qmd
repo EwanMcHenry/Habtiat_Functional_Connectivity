@@ -18,7 +18,7 @@ $$P_{\mathrm{LCD}}
 =
 \exp\left(
 -\alpha \times \frac{\mathrm{Cost}}{\mathrm{LCD\ refactor}}
-\right)$$
+\right)$$$$P_{\mathrm{LCD}}=\exp\left(-\alpha \times \frac{\mathrm{Cost}}{\mathrm{LCD\ refactor}}\right)$$
 
 Where:
 
@@ -174,7 +174,7 @@ hist(residuals(mod0), breaks = 100, main = "Residuals of lcd_factor ~ 1", xlab =
 
 If you show me ecological data that looks more Gaussian-distributed, I can show you a lair!
 
-And the magic number is.... the mean ratio of `r``summary(mod0)$``coefficients[1,1]`, the mean of the lcd_factor across all pairs. We can use that to inflate the lcd estimates before PC calculation.
+And the magic number is.... the mean ratio of ``` r``summary(mod0)$``coefficients[1,1] ```, the mean of the lcd_factor across all pairs. We can use that to inflate the lcd estimates before PC calculation.
 
 # Unnecessary Statistical Rigor
 
