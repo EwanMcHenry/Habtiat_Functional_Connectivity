@@ -5,6 +5,21 @@ format: html
 editor: visual
 ---
 
+## Overview
+
+Decided I needed to calibrate Least Cost Distance estimates in the model
+- They are typically lower than Euclidean distances. 
+- As a result, the LCD models tend to favour more connected landscapes, probably too much. Mainly because futher distanced patches were disporportionatly affected
+
+Ideally want to calibrate the actual cost of individual land cover types
+- It just kind of makes more sense seeing as that is the scale at which "cost" is applied.
+- Would allow alternate optimum routes, particularly favoring straighter routes (I think, based on a few mental calcualtion).
+- Its a later peice of work, would need lcp modells to be re-run... which I could do....
+
+Explored non-linear cabibration (but settled on the simplicity of directly proportional).
+- Exploration based on an observation that more distant patches have most potential optimum routes, so are proportionally less penalised by afore mentioned 
+- Explored a set of m
+
 ## Background
 
 I came to this after running all the models and getting the results for functional conectivity. Comparing the ones caclulated usign euclidian vs the least cost distancec models reviewaled different trends some times... worrying. This is probably because probability connectivity is typically much lower for the LCD models, becasue the cost is normally greater than euclidian distance. As a result, the LCD models tend to favour more connected landscapes, probably too much.
@@ -102,13 +117,14 @@ pairs_sample |>
 
 ```
 
-there seems to be a phenomenon, that at greater distances LCD can do between, which makes sense, there are more options RE routes the further you have to do, so more room to optimize.
+Looks like a pretty straigth line.
 
-## Try a simple adjustment factor
+There is however a phenomenon, that at greater euclidian distances, LCD vairs more, specifically more negative residual deviation from a linear model.
+- Makes sense though: larger euclidian gives more options for optimum routes.
 
 # So, can we call this linear and be done with it?
 
-Maybe I can just take the ratio of the two and use that to deflate the lcd estimates before PC calculation?
+Can I just take the ratio of the two and use that to deflate the lcd estimates before PC calculation?
 
 ```{r calculate-lcd-factor}
 # cana  simple bit of linear algebra save the day sort this? coudl be good enough!
@@ -116,7 +132,7 @@ pairs_sample$lcd_factor <- pairs_sample$lcd/pairs_sample$euclid_dist
 
 ```
 
-importantly, what does that ratio look like over the range of distances
+First, need to explore what the ratio looks like over the range of distances (each patch-pair's euclidean distance and least cost distance).
 
 ```{r lcd-factor-by-euclidean-distance}
 pairs_sample |> 
@@ -126,11 +142,9 @@ pairs_sample |>
 
 ```
 
-Looks more than good enough for this old pirate. Statistical tests are just tests of power anyway....
+Looks more than good enough for this old pirate. No wild sneaky relationships, lets roll with it! Statistical tests are just tests of power anyway....
 
-## Check variation around the mean
-
-Let's have a look at the residuals around that mean.
+Now, let's look at the residuals around that mean ratio.
 
 ```{r lcd-factor-residuals}
 mod0 <- lm(lcd_factor ~ 1, data = pairs_sample)
@@ -139,12 +153,15 @@ mod0 <- lm(lcd_factor ~ 1, data = pairs_sample)
 hist(residuals(mod0), breaks = 100, main = "Residuals of lcd_factor ~ 1", xlab = "Residuals")
 
 ```
-If you can show me ecological data taht is more Gausian-distribyuted, I can show you a lier!
+If you show me ecological data that looks more Gaussian-distributed, I can show you a lier!
 
-And the magic number is.... `r summary(mod0)$coefficients[1,1]` which is the mean of the lcd_factor across all pairs.
+And the magic number is.... `r summary(mod0)$coefficients[1,1]` which is the mean of the lcd_factor across all pairs. We can use that to inflate the lcd estimates before PC calculation.
 
 
-But, I suppose we should try fitting some competing models... not that Ill do what they say, cuz its lookin like linear is close enough for jazz.
+
+# Unnessesary Statistical Rigor
+
+I suppose we should try fitting some competing models... not that Ill do what they say, cuz its lookin like linear is close enough for jazz.
 
 Some models, some linear, some GAMs, logs and stuff.
 
@@ -172,7 +189,7 @@ AIC(mod0,mod1, mod1.1, mod2, mod3, mod4, mod5, mod6)
 
 ```
 
-Well.... i mean, looks like loggin both is the "right" answer.. bit lame though... and... WHAT IF!!! I exclude all data that is like \> 2km and rund it again, sure thats where the main driving force is gonna be anyway
+Well.... i mean, it looks like loggin' both is the "right" answer.. bit lame though... and... WHAT IF!!! I exclude all data that is like \> 2km and rund it again, sure thats where the main driving force is gonna be anyway
 
 ## Repeat the model comparison for shorter distances
 
@@ -181,6 +198,7 @@ Well.... i mean, looks like loggin both is the "right" answer.. bit lame though.
 short_range_pairs <- pairs_sample |> 
   filter(euclid_dist < 2000)
 
+mod0 <- lm(lcd_factor ~ 1, data = short_range_pairs)
 mod1 <- lm(lcd_factor ~ euclid_dist, data = short_range_pairs)
 mod1.1 <- lm(log(lcd_factor+1) ~ log(euclid_dist+1), data = short_range_pairs)
 mod2 <- gam(lcd_factor ~ s(euclid_dist), data = short_range_pairs)
@@ -190,7 +208,7 @@ mod5 <- gam(log(lcd_factor+1) ~ s(log(euclid_dist+1)), data = short_range_pairs)
 mod6 <- glm(log(lcd_factor+1) ~ log(euclid_dist+1), data = short_range_pairs)
 
 
-AIC(mod1, mod1.1, mod2, mod3, mod4, mod5, mod6)
+AIC(mod0, mod1, mod1.1, mod2, mod3, mod4, mod5, mod6)
 
 
 ```
